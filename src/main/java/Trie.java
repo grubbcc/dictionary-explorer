@@ -1,5 +1,8 @@
 import java.io.*;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.Map;
 
 /**
  * Stores a list of words as a trie data structure for fast lookup.
@@ -10,7 +13,7 @@ import java.util.Arrays;
  */
 
 
-public class Trie {
+class Trie {
 
     public final Node rootNode = new Node();
     public final String lexicon;
@@ -25,8 +28,7 @@ public class Trie {
      * @param lexicon the name of the word list. This should be stored in a file called <lexicon>.txt
      *                with one word per line and definition (optional) separated by white space.
      */
-
-    public Trie(String lexicon) {
+    Trie(String lexicon) {
 
         this.lexicon = lexicon;
 
@@ -55,8 +57,7 @@ public class Trie {
     /**
      *  Generates the subset of this trie containing only common words
      */
-
-    public void common() {
+    void common() {
         common = new Trie(lexicon + "-common");
     }
 
@@ -68,7 +69,6 @@ public class Trie {
      * @param subalphagram: the suffix letters of the current alphagram which have not been added to the trie
      * @param node			the node whose path represents the prefix letters which have already been added
      */
-
     private void insertWord(String subalphagram, Node node) {
 
         final Node nextChild;
@@ -99,8 +99,7 @@ public class Trie {
      *
      * @param searchKey the String to be searched for
      */
-
-    public boolean contains(String searchKey) {
+    boolean contains(String searchKey) {
 
         Node node = getNode(searchKey);
 
@@ -121,8 +120,7 @@ public class Trie {
      *
      * @param searchKey the sequence of letters corresponding to the address of the searched-for node
      */
-
-    public Node getNode(String searchKey) {
+    Node getNode(String searchKey) {
 
         String alphagram = alphabetize(searchKey.toUpperCase());
         Node node = rootNode;
@@ -143,8 +141,7 @@ public class Trie {
     /**
      *
      */
-
-    public String getDefinition(String searchKey) {
+    String getDefinition(String searchKey) {
         Node node = getNode(searchKey);
         if(node != null)
             return node.definitions.get(searchKey.toUpperCase());
@@ -155,13 +152,32 @@ public class Trie {
     /**
      * Given a String, creates an "alphagram" consisting of its letters arranged in alphabetical order.
      *
-     * @param entry: the letters to be rearranged
+     * @param entry the letters to be rearranged
      */
-
-    public static String alphabetize(String entry) {
+    static String alphabetize(String entry) {
         char[] chars = entry.toCharArray();
         Arrays.sort(chars);
         return new String(chars);
+    }
+
+
+    /**
+     *
+     */
+    ArrayList<String> getAllWords() {
+        return getAllWords(new ArrayList<>(), rootNode);
+    }
+
+    /**
+     *
+     */
+    private ArrayList<String> getAllWords(ArrayList<String> list, Node node) {
+
+        for(Node child : node.children.values()) {
+            list.addAll(child.anagrams);
+            getAllWords(list, child);
+        }
+        return list;
     }
 
 }
